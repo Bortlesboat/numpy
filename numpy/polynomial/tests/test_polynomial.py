@@ -349,6 +349,48 @@ class TestEvaluation:
         res = poly.polygrid3d(z, z, z, self.c3d)
         assert_(res.shape == (2, 3) * 3)
 
+    def test_fewer_coefficient_dimensions(self):
+        # If c has fewer dimensions than there are coordinates, ones are
+        # implicitly appended to its shape, so the extra coordinates only
+        # see a constant term.
+        x1, x2, x3 = self.x
+        y1, y2, y3 = self.y
+        ones = np.ones_like(x1)
+
+        assert_almost_equal(poly.polyval2d(x1, x2, self.c1d), y1)
+        assert_almost_equal(poly.polyval3d(x1, x2, x3, self.c2d), y1 * y2)
+        assert_almost_equal(poly.polyvalnd((x1, x2, x3), self.c2d), y1 * y2)
+        assert_almost_equal(poly.polygrid2d(x1, x2, self.c1d),
+                            np.einsum('i,j->ij', y1, ones))
+        assert_almost_equal(poly.polygrid3d(x1, x2, x3, self.c2d),
+                            np.einsum('i,j,k->ijk', y1, y2, ones))
+        assert_almost_equal(poly.polyval2d(x1, x2, 2.), 2 * ones)
+
+    def test_fewer_coefficient_dimensions_edge_cases(self):
+        # Scalar points were already right and keep their old path, so
+        # object coefficients don't overflow with small NumPy scalars.
+        c = np.array([200], dtype=object)
+        assert_equal(poly.polyval2d(1, np.int8(1), c), 200)
+        assert_equal(poly.polygrid2d(1, np.int8(1), c), 200)
+
+        # No axes are added to c up front, so many ordinates still fit
+        # within the maximum number of dimensions.
+        assert_equal(poly.polyvalnd(np.ones((64, 1)), [1., 2.]), [3.])
+
+        # c and the points may be ndarray subclasses that don't implement
+        # array functions such as np.ndim.
+        class NoArrayFunction(np.ndarray):
+            def __array_function__(self, func, types, args, kwargs):
+                return NotImplemented
+
+        c = np.ones((1, 1, 1)).view(NoArrayFunction)
+        assert_equal(poly.polyval3d(1, 2, 3, c), 1)
+        assert_equal(poly.polygrid3d(1, 2, 3, c), 1)
+        x = np.array([1., 2.]).view(NoArrayFunction)
+        assert_equal(np.asarray(poly.polyval3d(x, x, x, [1., 2.])), [3., 5.])
+        assert_equal(np.asarray(poly.polygrid3d(x, x, x, [1., 2.])),
+                     [[[3., 3.], [3., 3.]], [[5., 5.], [5., 5.]]])
+
 
 class TestIntegral:
 

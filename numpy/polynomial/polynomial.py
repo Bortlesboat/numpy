@@ -1099,15 +1099,15 @@ def polygrid3d(x, y, z, c):
         scalar.
     c : array_like
         Array of coefficients ordered so that the coefficients for terms of
-        degree i,j are contained in ``c[i,j]``. If `c` has dimension
-        greater than two the remaining indices enumerate multiple sets of
+        degree i,j,k are contained in ``c[i,j,k]``. If `c` has dimension
+        greater than three the remaining indices enumerate multiple sets of
         coefficients.
 
     Returns
     -------
     values : ndarray, compatible object
-        The values of the two dimensional polynomial at points in the Cartesian
-        product of `x` and `y`.
+        The values of the three dimensional polynomial at points in the
+        Cartesian product of `x`, `y`, and `z`.
 
     See Also
     --------
@@ -1118,8 +1118,10 @@ def polygrid3d(x, y, z, c):
     >>> from numpy.polynomial import polynomial as P
     >>> c = ((1, 2, 3), (4, 5, 6), (7, 8, 9))
     >>> P.polygrid3d([0, 1], [0, 1], [0, 1], c)
-    array([[ 1., 13.],
-           [ 6., 51.]])
+    array([[[ 1.,  1.],
+            [ 6.,  6.]],
+           [[12., 12.],
+            [45., 45.]]])
 
     """
     return pu._gridnd(polyval, c, x, y, z)

@@ -490,12 +490,22 @@ def _valnd(val_f, c, *args):
             raise ValueError('x, y are incompatible')
         else:
             raise ValueError('ordinates are incompatible')
+    # val_f converts c to an array and treats a 0-d c as 1-d, so this is the
+    # number of coefficient axes
+    c = np.asarray(c)
+    ndeg = max(c.ndim, 1)
     it = iter(args)
     x0 = next(it)
 
     # use tensor on only the first
     c = val_f(x0, c)
-    for xi in it:
+    for i, xi in enumerate(it, 1):
+        if i >= ndeg and np.asarray(c).ndim > 0:
+            # c has no axis left for xi. Add the axis of length one that is
+            # implicitly appended to its shape, so that the values at the
+            # points are not used as coefficients (val_f already does this
+            # for a scalar).
+            c = np.asarray(c)[np.newaxis]
         c = val_f(xi, c, tensor=False)
     return c
 
@@ -511,7 +521,14 @@ def _gridnd(val_f, c, *args):
     c, args
         See the ``<type>grid<n>d`` functions for more detail
     """
-    for xi in args:
+    # val_f converts c to an array and treats a 0-d c as 1-d, so this is the
+    # number of coefficient axes
+    c = np.asarray(c)
+    ndeg = max(c.ndim, 1)
+    for i, xi in enumerate(args):
+        if i >= ndeg and np.asarray(c).ndim > 0:
+            # c has no axis left for xi, see _valnd
+            c = np.asarray(c)[np.newaxis]
         c = val_f(xi, c)
     return c
 

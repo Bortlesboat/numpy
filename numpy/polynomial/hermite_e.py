@@ -1105,15 +1105,15 @@ def hermegrid3d(x, y, z, c):
         scalar.
     c : array_like
         Array of coefficients ordered so that the coefficients for terms of
-        degree i,j are contained in ``c[i,j]``. If `c` has dimension
-        greater than two the remaining indices enumerate multiple sets of
+        degree i,j,k are contained in ``c[i,j,k]``. If `c` has dimension
+        greater than three the remaining indices enumerate multiple sets of
         coefficients.
 
     Returns
     -------
     values : ndarray, compatible object
-        The values of the two dimensional polynomial at points in the Cartesian
-        product of `x` and `y`.
+        The values of the three dimensional polynomial at points in the
+        Cartesian product of `x`, `y`, and `z`.
 
     See Also
     --------
